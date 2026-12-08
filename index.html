@@ -407,7 +407,7 @@
   <main class="page">
     <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
       <h2 id="authTitle">Đăng nhập thông tin làm bài</h2>
-      <p class="auth-intro">Mỗi học sinh chỉ được làm bài một lần trên trình duyệt này. Kết quả và danh sách lượt làm được lưu cục bộ trong trình duyệt.</p>
+      <p class="auth-intro">Mỗi học sinh chỉ được làm bài một lần. Kết quả sẽ được gửi vào bảng thống kê và lưu trên trình duyệt này.</p>
       <div class="auth-field">
         <label for="inpName">Họ và tên</label>
         <input id="inpName" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" required>
@@ -973,6 +973,7 @@
     const LETTERS = ["A", "B", "C", "D"];
     const KEY_RECORDS = "raglai_quiz_thongke_records_v1";
     const KEY_LOCKED_USERS = "raglai_quiz_thongke_locked_v1";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsN3n42TfK7uOl_PXhFdKKT_LHbHuix3HGfu2Cp2uq6kPLHB1J6_FDw7eflHk_6YmQ/exec";
     const TOTAL_QUIZ_QUESTIONS = 40;
     const QUIZ_TIME_SECONDS = 25 * 60;
     const answeredQuestions = new Set();
@@ -1240,6 +1241,19 @@
       window.localStorage.setItem(KEY_RECORDS, JSON.stringify(list));
     }
 
+    async function postToSheet(payload) {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      });
+      if (!response.ok) {
+        throw new Error(`Google Apps Script trả về lỗi HTTP ${response.status}.`);
+      }
+      return await response.json();
+    }
+
     function updateStatsSummary() {
       const countElement = document.getElementById("statsCount");
       try {
@@ -1287,19 +1301,21 @@
       if (!currentUser || hasRecordedStat) return;
       hasRecordedStat = true;
       window.clearInterval(timerInterval);
+      const record = {
+        thoiGianNop: new Date().toLocaleString("vi-VN"),
+        hoTen: currentUser.hoTen,
+        lop: currentUser.lop,
+        truong: currentUser.truong,
+        diem: score,
+        soCauDung: score,
+        tongCau: TOTAL_QUIZ_QUESTIONS,
+        thoiGianDaDungGiay: Math.max(0, QUIZ_TIME_SECONDS - Math.max(0, secondsRemaining)),
+        trangThai
+      };
+
       try {
         const records = getSavedStats();
-        records.push({
-          thoiGianNop: new Date().toLocaleString("vi-VN"),
-          hoTen: currentUser.hoTen,
-          lop: currentUser.lop,
-          truong: currentUser.truong,
-          diem: score,
-          soCauDung: score,
-          tongCau: TOTAL_QUIZ_QUESTIONS,
-          thoiGianDaDungGiay: Math.max(0, QUIZ_TIME_SECONDS - Math.max(0, secondsRemaining)),
-          trangThai
-        });
+        records.push(record);
         saveStatsList(records);
         updateStatsSummary();
         document.getElementById("statsMessage").textContent = "Đã lưu kết quả vào thống kê của trình duyệt.";
@@ -1311,6 +1327,28 @@
         document.getElementById("statsMessage").className = "stats-message";
         completionElement.textContent += " Không lưu được kết quả; hãy kiểm tra bộ nhớ trình duyệt.";
       }
+
+      postToSheet({
+        action: "submit",
+        hoTen: record.hoTen,
+        lop: record.lop,
+        truong: record.truong,
+        diem: record.diem,
+        soCauDung: record.soCauDung,
+        tongCau: record.tongCau,
+        thoiGianDaDung: record.thoiGianDaDungGiay,
+        trangThai: record.trangThai
+      }).then(response => {
+        if (response && response.ok === false) {
+          throw new Error(response.message || "Google Apps Script từ chối lưu kết quả.");
+        }
+        document.getElementById("statsMessage").textContent = "Đã lưu kết quả vào thống kê của trình duyệt và Google Sheets.";
+        document.getElementById("statsMessage").className = "stats-message success";
+      }).catch(error => {
+        console.error("Không gửi được kết quả lên Google Sheets:", error);
+        document.getElementById("statsMessage").textContent = "Kết quả đã được lưu cục bộ, nhưng chưa gửi được lên Google Sheets: " + error.message;
+        document.getElementById("statsMessage").className = "stats-message";
+      });
     }
 
     window.addEventListener("beforeunload", () => {
@@ -1319,23 +1357,64 @@
       }
     });
 
-    document.getElementById("btnStartQuiz").addEventListener("click", () => {
+    document.getElementById("btnStartQuiz").addEventListener("click", async () => {
       const message = document.getElementById("authMsg");
-      try {
-        const result = startQuizLocalOnce(
-          document.getElementById("inpName").value,
-          document.getElementById("inpClass").value,
-          document.getElementById("inpSchool").value
-        );
+      const button = document.getElementById("btnStartQuiz");
+      const hoTen = document.getElementById("inpName").value;
+      const lop = document.getElementById("inpClass").value;
+      const truong = document.getElementById("inpSchool").value;
+      const student = {
+        hoTen: String(hoTen || "").trim(),
+        lop: String(lop || "").trim(),
+        truong: String(truong || "").trim()
+      };
+      if (!student.hoTen || !student.lop || !student.truong) {
+        message.textContent = "Vui lòng nhập đầy đủ Họ và tên, Lớp và Trường.";
+        message.className = "auth-message";
+        return;
+      }
 
+      if (button.disabled) return;
+      button.disabled = true;
+      button.textContent = "Đang kiểm tra quyền làm bài...";
+      try {
+        const userId = makeUserId(student.hoTen, student.lop, student.truong);
+        if (getLockedUsers().includes(userId)) {
+          message.textContent = "Thông tin này đã làm bài 1 lần trên trình duyệt này.";
+          message.className = "auth-message";
+          return;
+        }
+
+        let remoteCheckUnavailable = false;
+        try {
+          const check = await postToSheet({ action: "check_or_lock", ...student });
+          if (check && check.allowed === false) {
+            addLockedUser(userId);
+            message.textContent = check.message || "Thông tin này đã làm bài rồi.";
+            message.className = "auth-message";
+            return;
+          }
+        } catch (error) {
+          console.error("Không kiểm tra được lượt làm trên Google Sheets:", error);
+          remoteCheckUnavailable = true;
+        }
+
+        const result = startQuizLocalOnce(student.hoTen, student.lop, student.truong);
         if (!result.ok) {
           message.textContent = result.msg;
           message.className = "auth-message";
+        } else if (remoteCheckUnavailable) {
+          const statsMessage = document.getElementById("statsMessage");
+          statsMessage.textContent = "Không thể kiểm tra lượt làm trên Google Sheets; lượt này chỉ được khóa trên trình duyệt hiện tại.";
+          statsMessage.className = "stats-message";
         }
       } catch (error) {
         console.error("Không thể bắt đầu lượt làm bài:", error);
         message.textContent = "Không thể lưu trạng thái lượt làm trong trình duyệt. Hãy kiểm tra dung lượng hoặc quyền lưu trữ.";
         message.className = "auth-message";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Bắt đầu làm bài";
       }
     });
 
