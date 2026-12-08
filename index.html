@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8ff">
+  <title>Quiz Văn hóa Raglai Bắc Khánh Vĩnh</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2b45;
+      --muted: #64748b;
+      --blue: #3156c8;
+      --blue-dark: #233f9d;
+      --blue-pale: #edf2ff;
+      --green: #18764d;
+      --green-pale: #e8f7ef;
+      --red: #b83e49;
+      --red-pale: #fff0f0;
+      --line: #e3e9f2;
+      --surface: #fff;
+      --shadow: 0 14px 40px rgba(37, 57, 98, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f4f7ff 0, #fbfcff 390px, #f8fafc 100%);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .page {
+      width: min(100% - 32px, 940px);
+      margin: 0 auto;
+      padding: 38px 0 64px;
+    }
+
+    .hero {
+      padding: clamp(24px, 5vw, 46px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 26px;
+      background: rgba(255,255,255,.88);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-gate {
+      max-width: 560px;
+      margin: 24px auto;
+      padding: clamp(22px, 5vw, 32px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-gate h2 { margin: 0; font-size: 1.55rem; }
+    .auth-intro { margin: 8px 0 20px; color: var(--muted); font-size: .94rem; }
+    .auth-field { margin-bottom: 14px; }
+    .auth-field label { display: block; margin-bottom: 5px; font-weight: 700; }
+
+    .auth-field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: var(--ink);
+    }
+
+    .auth-submit { width: 100%; padding: 12px 16px; }
+    .auth-submit:disabled { cursor: wait; opacity: .7; }
+    .auth-message { min-height: 1.5em; margin: 10px 0 0; color: var(--red); font-size: .9rem; }
+    .auth-message.success { color: var(--green); }
+    #quizBody[hidden] { display: none; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(1.9rem, 5vw, 3.15rem);
+      letter-spacing: -.04em;
+      line-height: 1.12;
+    }
+
+    .intro {
+      max-width: 680px;
+      margin: 14px 0 0;
+      color: var(--muted);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 2px;
+      font-size: clamp(1.2rem, 4vw, 1.65rem);
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+
+    .timer.warning { color: var(--red); }
+
+    .progress-track {
+      height: 9px;
+      margin-top: 17px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #e8edf6;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #5979e5, #39a88a);
+      transition: width .25s ease;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .primary-button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 750;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .primary-button:hover { background: var(--blue-dark); }
+    .primary-button:active { transform: translateY(1px); }
+    .primary-button:focus-visible, .option:focus-visible, input:focus-visible, .download-button:focus-visible {
+      outline: 3px solid #9ab0ff;
+      outline-offset: 3px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 13px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(1.3rem, 4vw, 1.65rem);
+      letter-spacing: -.025em;
+    }
+
+    .section-count {
+      color: var(--muted);
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+
+    .question-card {
+      margin: 12px 0;
+      padding: clamp(17px, 4vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(37, 57, 98, .035);
+    }
+
+    .question-meta {
+      margin: 0 0 7px;
+      color: var(--blue);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .question-card h3 {
+      margin: 0 0 15px;
+      font-size: 1.04rem;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      gap: 9px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: 31px 1fr;
+      align-items: start;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .option:not(:disabled):hover {
+      border-color: #9eaff0;
+      background: #f8f9ff;
+    }
+
+    .option-letter {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      border-radius: 8px;
+      background: #f0f3f9;
+      color: #48566e;
+      font-size: .82rem;
+      font-weight: 850;
+    }
+
+    .option.correct {
+      border-color: #7bc49e;
+      background: var(--green-pale);
+    }
+
+    .option.correct .option-letter { background: #cdebd9; color: var(--green); }
+    .option.incorrect { border-color: #e5a1a5; background: var(--red-pale); }
+    .option.incorrect .option-letter { background: #f7d8da; color: var(--red); }
+    .option:disabled { cursor: default; opacity: .8; }
+    .option.correct:disabled, .option.incorrect:disabled { opacity: 1; }
+
+    .feedback {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 13px;
+    }
+
+    .feedback[hidden] { display: none; }
+    .feedback.good { background: var(--green-pale); color: #145d3d; }
+    .feedback.bad { background: var(--red-pale); color: #96323b; }
+    .feedback svg { flex: 0 0 54px; width: 54px; height: 54px; }
+    .feedback strong { display: block; }
+    .feedback span { font-size: .92rem; }
+
+    .completion {
+      margin: 24px 0;
+      padding: 18px 20px;
+      border: 1px solid #bfd7ff;
+      border-radius: 15px;
+      background: #eef5ff;
+      color: #25457e;
+      font-weight: 700;
+    }
+
+    .completion[hidden] { display: none; }
+
+    .qr-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 24px;
+      align-items: center;
+      margin-top: 38px;
+      padding: clamp(20px, 4vw, 30px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .qr-panel h2 { margin: 0; font-size: 1.35rem; }
+    .qr-panel p { margin: 7px 0 16px; color: var(--muted); font-size: .93rem; }
+    .qr-form { display: flex; gap: 9px; }
+
+    .qr-form input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      color: var(--ink);
+    }
+
+    .qr-result {
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      background: #fafcff;
+      color: var(--muted);
+      text-align: center;
+      font-size: .85rem;
+    }
+
+    .local-stats {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .local-stats h2 { margin: 0; font-size: 1.15rem; }
+    .local-stats p { margin: 5px 0 12px; color: var(--muted); font-size: .9rem; }
+    .stats-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .stats-message { min-height: 1.4em; margin: 9px 0 0 !important; color: var(--red) !important; }
+    .stats-message.success { color: var(--green) !important; }
+
+    .qr-result canvas, .qr-result img {
+      max-width: 100%;
+      height: auto;
+      padding: 5px;
+      background: #fff;
+    }
+
+    .download-button {
+      display: none;
+      border: 1px solid #c8d3e2;
+      border-radius: 9px;
+      padding: 7px 11px;
+      background: #fff;
+      color: var(--ink);
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .download-button.visible { display: inline-block; }
+    .qr-message { color: var(--red); font-size: .88rem; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 620px) {
+      .page { width: min(100% - 20px, 940px); padding-top: 12px; }
+      .hero { border-radius: 19px; }
+      .dashboard { gap: 8px; }
+      .stat { padding: 12px 10px; }
+      .stat-label { font-size: .72rem; }
+      .dashboard-actions { align-items: flex-start; }
+      .dashboard-actions span { max-width: 56%; }
+      .qr-panel { grid-template-columns: 1fr; }
+      .qr-result { min-height: 190px; }
+      .qr-form { flex-direction: column; }
+      .qr-form .primary-button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+      <h2 id="authTitle">Đăng nhập thông tin làm bài</h2>
+      <p class="auth-intro">Mỗi học sinh chỉ được làm bài một lần trên trình duyệt này. Kết quả và danh sách lượt làm được lưu cục bộ trong trình duyệt.</p>
+      <div class="auth-field">
+        <label for="inpName">Họ và tên</label>
+        <input id="inpName" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" required>
+      </div>
+      <div class="auth-field">
+        <label for="inpClass">Lớp</label>
+        <input id="inpClass" type="text" placeholder="Ví dụ: 9A1" autocomplete="off" required>
+      </div>
+      <div class="auth-field">
+        <label for="inpSchool">Trường</label>
+        <input id="inpSchool" type="text" placeholder="Ví dụ: Trường THCS&THPT Nguyễn Thái Bình" autocomplete="organization" required>
+      </div>
+      <button class="primary-button auth-submit" id="btnStartQuiz" type="button">Bắt đầu làm bài</button>
+      <p class="auth-message" id="authMsg" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="quizBody" hidden>
+    <header class="hero">
+      <p class="eyebrow">Khám phá di sản địa phương</p>
+      <h1>Văn hóa Raglai<br>Bắc Khánh Vĩnh</h1>
+      <p class="intro">40 câu hỏi trắc nghiệm về ngôn ngữ, phong tục – lễ hội, trang phục và nhạc cụ. Chọn một đáp án cho mỗi câu để xem kết quả ngay.</p>
+
+      <div class="dashboard" aria-label="Thống kê bài làm">
+        <div class="stat">
+          <span class="stat-label">Thời gian còn lại</span>
+          <span class="stat-value timer" id="timer" aria-live="off">25:00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Điểm hiện tại</span>
+          <span class="stat-value"><span id="score">0</span><span aria-hidden="true"> / 40</span></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Đã trả lời</span>
+          <span class="stat-value"><span id="answered">0</span><span aria-hidden="true"> / 40</span></span>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Tiến độ làm bài" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="dashboard-actions">
+        <span id="progressText">Bắt đầu làm bài — bạn có 25 phút.</span>
+        <button class="primary-button" id="resetButton" type="button">Làm lại bài</button>
+      </div>
+    </header>
+
+    <div id="quiz"></div>
+    <div class="completion" id="completion" role="status" hidden></div>
+
+    <section class="qr-panel" aria-labelledby="qrTitle">
+      <div>
+        <h2 id="qrTitle">Chia sẻ bài quiz</h2>
+        <p>Dán đường dẫn quiz công khai bắt đầu bằng <strong>https://</strong>, sau đó tạo mã QR để chia sẻ hoặc tải về.</p>
+        <form class="qr-form" id="qrForm">
+          <label class="sr-only" for="quizUrl">Link quiz công khai</label>
+          <input id="quizUrl" type="url" inputmode="url" placeholder="https://example.com/quiz" autocomplete="url" required>
+          <button class="primary-button" type="submit">Tạo mã QR</button>
+        </form>
+      </div>
+      <div class="qr-result" id="qrResult" aria-live="polite">
+        <span id="qrPlaceholder">Mã QR sẽ hiển thị tại đây</span>
+        <button class="download-button" id="downloadQr" type="button">Tải mã QR</button>
+      </div>
+    </section>
+
+    </div>
+
+    <section class="local-stats" aria-labelledby="statsTitle">
+      <h2 id="statsTitle">Thống kê trên trình duyệt này</h2>
+      <p id="statsCount">Đang tải số liệu...</p>
+      <div class="stats-toolbar">
+        <button class="primary-button" id="exportStatsButton" type="button">Xuất Excel (ThongKe)</button>
+      </div>
+      <p class="stats-message" id="statsMessage" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const QUIZ_40_QUESTIONS = [
+      {
+        id: 1,
+        category: "Ngôn ngữ",
+        question: "Một khóa học tiếng và chữ viết dân tộc Raglai theo chương trình trong tài liệu có quy mô như thế nào?",
+        options: [
+          "Tổng cộng 100 tiết, chia thành 3 học phần, học trong 3 tháng.",
+          "Tổng cộng 150 tiết, chia thành 3 học phần, học trong 4 tháng.",
+          "Tổng cộng 150 tiết, chia thành 5 học phần, học trong 5 tháng.",
+          "Tổng cộng 120 tiết, chia thành 4 học phần, học trong 4 tháng."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 2,
+        category: "Ngôn ngữ",
+        question: "Bộ chữ cái Raglai (R1) gồm tổng cộng bao nhiêu con chữ, và những phụ âm nào trong tiếng Raglai được phát âm giống với tiếng Anh?",
+        options: [
+          "31 con chữ; phụ âm f, j, w, z phát âm giống tiếng Anh.",
+          "29 con chữ; phụ âm b, d, g, h phát âm giống tiếng Anh.",
+          "32 con chữ; phụ âm j, q, w, z phát âm giống tiếng Anh.",
+          "30 con chữ; phụ âm c, j, k, w phát âm giống tiếng Anh."
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 3,
+        category: "Ngôn ngữ",
+        question: "Theo quy tắc ghép vần trong tiếng Raglai, các cụm nguyên âm UA, AU, OI, IA được quy ước đọc tương ứng thành âm nào trong tiếng Việt?",
+        options: [
+          "Uô, Âu, Ôi, Iê",
+          "Uơ, Ao, Ơi, Ia (Ví dụ: cachua đọc là ca-chuơ, cơi đọc là cơi)",
+          "Oa, Au, Ui, Ya",
+          "Ua, Ơu, Oi, Iê"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 4,
+        category: "Ngôn ngữ",
+        question: "Tiếng Raglai mượn 3 dấu thanh điệu nào của tiếng Việt để quy ước cách phát âm (giọng mũi ngắn, giọng mũi dài, phát âm dài hơn bình thường)?",
+        options: [
+          "Dấu huyền (`), dấu hỏi (?), dấu ngã (~)",
+          "Dấu sắc (´), dấu nặng (.), dấu hỏi (?)",
+          "Dấu ngã (~), dấu sắc (´), dấu nặng (.) (Ví dụ: Amã – Bố, Anãq – Con, Catác – Rựa)",
+          "Dấu huyền (`), dấu ngã (~), dấu nặng (.)"
+        ],
+        answerIndex: 2
+      },
+      {
+        id: 5,
+        category: "Ngôn ngữ",
+        question: "Khi đứng ở cuối từ, ba phụ âm Q, H, và R tạo ra chất lượng âm thanh khác nhau như thế nào?",
+        options: [
+          "Q làm âm ngắn và cao (tương tự dấu sắc); H phát âm như hơi thở nhẹ ngắt quãng ở cuối; R phát âm rung đầu lưỡi nhẹ.",
+          "Q làm âm trầm và kéo dài; H phát âm câm; R phát âm giống chữ L.",
+          "Q phát âm rung đầu lưỡi; H làm âm cao vút; R tạo hơi thở nhẹ ngắt quãng.",
+          "Cả ba phụ âm Q, H, R đều làm nguyên âm đứng trước nó kéo dài gấp đôi bình thường."
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 6,
+        category: "Ngôn ngữ",
+        question: "Sự khác biệt về âm thanh và cách viết giữa phụ âm có âm màng họng và không có âm màng họng được thể hiện qua các cặp chữ cái nào dưới đây?",
+        options: [
+          "P – B, T – Đ, C – G",
+          "B – V, Đ – D, DJ – J",
+          "M – N, L – R, S – X",
+          "CH – TR, KH – H, NH – NG"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 7,
+        category: "Ngôn ngữ",
+        question: "Để chuyển đổi cách xưng hô từ số ít sang số nhiều (ví dụ: các ông, các bà, các anh chị, các con) trong tiếng Raglai, người ta thêm từ nào đứng trước danh từ chỉ người?",
+        options: [
+          "Từ Gơp (Ví dụ: gơp cày, gơp muk, gơp sa-ai, gơp anãq)",
+          "Từ Drei (Ví dụ: drei cày, drei muk)",
+          "Từ Hã (Ví dụ: hã sa-ai, hã anãq)",
+          "Từ Đơ (Ví dụ: đơ cày, đơ muk)"
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 8,
+        category: "Ngôn ngữ",
+        question: "Một câu trần thuật cơ bản trong tiếng Raglai được sắp xếp theo trật tự nào, và dùng từ nghi vấn nào để hỏi về tuổi tác (bao nhiêu tuổi) hoặc địa điểm (đi đâu)?",
+        options: [
+          "Trật tự: Vị ngữ – Chủ ngữ – Bổ ngữ; dùng hăp (bao nhiêu tuổi) và sa-ai (đi đâu).",
+          "Trật tự: Chủ ngữ – Vị ngữ – Bổ ngữ (S – V – O); dùng hàlơ (bao nhiêu tuổi) và tơhàlơ / pa hàlơ (đi đâu).",
+          "Trật tự: Chủ ngữ – Bổ ngữ – Vị ngữ; dùng mã (bao nhiêu tuổi) và nao (đi đâu).",
+          "Trật tự: Bổ ngữ – Chủ ngữ – Vị ngữ; dùng tơlơ (bao nhiêu tuổi) và pơtơ (đi đâu)."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 9,
+        category: "Ngôn ngữ",
+        question: "Trong phần thực hành giao tiếp và từ vựng chuyên ngành, tài liệu đã lồng ghép những lĩnh vực đời sống nào của người Raglai?",
+        options: [
+          "Chỉ tập trung vào lĩnh vực văn học dân gian và lễ hội truyền thống.",
+          "Chỉ tập trung vào giao tiếp chào hỏi hằng ngày và mua bán ở chợ.",
+          "Bao gồm đa dạng các lĩnh vực: sản xuất (trồng trọt, chăn nuôi), y tế – chăm sóc sức khỏe, an ninh – chính trị, giáo dục và luật tục truyền thống.",
+          "Chỉ tập trung vào thuật ngữ hành chính văn phòng và du lịch sinh thái."
+        ],
+        answerIndex: 2
+      },
+      {
+        id: 10,
+        category: "Ngôn ngữ",
+        question: "Bài thơ dài nào trong giáo án miêu tả bức tranh thiên nhiên và nhịp sống của người Raglai qua các tháng trong năm, và những dòng họ tiêu biểu nào được nhắc đến trong phần luật tục?",
+        options: [
+          "Bài thơ \"Bilan\" (Các tháng trong năm); các dòng họ tiêu biểu như Chamalea, Bo Bo, Pinăng, Mấu, Cao, Tro...",
+          "Bài thơ \"Raglai Bắc Khánh Vĩnh\"; các dòng họ tiêu biểu như Nguyễn, Trần, Lê, Phạm.",
+          "Bài thơ \"Mùa rẫy quê em\"; các dòng họ tiêu biểu như K'sor, Rơ Châm, Siu, Nay.",
+          "Bài thơ \"Tiếng đàn Chapi\"; các dòng họ tiêu biểu như Đàng, Bá, Hán, Thập."
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 11,
+        category: "Phong tục, lễ hội",
+        question: "Trong quan niệm dân gian của người Raglai, cây lúa gắn liền với hình tượng và đấng thiêng liêng nào trong Lễ ăn đầu lúa mới?",
+        options: [
+          "Gắn với hình tượng Mẹ lúa, sự che chở của Giàng và các vị thần linh, hồn lúa.",
+          "Gắn với hình tượng Thần Sông, sự che chở của thần Núi và tổ tiên dòng họ.",
+          "Gắn với hình tượng Thần Rừng, sự phù hộ của Thần Đất và ông bà khai khẩn.",
+          "Gắn với hình tượng Mẹ Đất, sự che chở của Thần Mưa và hồn nương rẫy."
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 12,
+        category: "Phong tục, lễ hội",
+        question: "Theo các tư liệu được ghi nhận trên trang về người Raglai ở Khánh Hòa, Lễ ăn đầu lúa mới thường được tổ chức vào thời điểm nào?",
+        options: [
+          "Vào khoảng tháng 1 đến tháng 2 dương lịch, khi bắt đầu phát rẫy làm mùa.",
+          "Vào khoảng tháng 3 đến tháng 4 dương lịch, khi những cơn mưa đầu mùa xuất hiện, sau khi kết thúc vụ thu hoạch lúa rẫy.",
+          "Vào khoảng tháng 7 đến tháng 8 dương lịch, khi lúa bắt đầu trổ bông trên triền rẫy.",
+          "Vào khoảng tháng 11 đến tháng 12 dương lịch, khi kết thúc mùa gặt lúa nước."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 13,
+        category: "Phong tục, lễ hội",
+        question: "Trong quá trình canh tác và chuẩn bị lúa giống trước ngày hội của người Raglai, công việc nào sau đây được nêu trong trang?",
+        options: [
+          "Phụ nữ đi trước chọc lỗ trên đất, đàn ông theo sau bỏ hạt giống rồi lấp đất lại.",
+          "Sau khi phơi khô, những hạt lúa to, chắc và đẹp được chọn làm giống cho vụ sau và thường được bảo quản trong những ống lồ ô.",
+          "Hạt lúa giống sau khi thu hoạch được đem rang thơm rồi cất vào gùi treo trên gác bếp.",
+          "Toàn bộ lúa thu hoạch được xay xát ngay thành gạo rồi chia đều cho các hộ trong buôn làng."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 14,
+        category: "Phong tục, lễ hội",
+        question: "Trong công tác chuẩn bị cho ngày Lễ ăn đầu lúa mới, sự phân công giữa phụ nữ, đàn ông và bà con buôn làng được mô tả như thế nào?",
+        options: [
+          "Đàn ông lo nấu nướng lễ vật; phụ nữ dựng cây nêu và sửa sang nhà cửa.",
+          "Phụ nữ chuẩn bị thực phẩm, lễ vật và các món ăn truyền thống; đàn ông sửa sang nhà cửa, dựng cây nêu, chuẩn bị không gian hành lễ; bà con buôn làng góp sức, góp của.",
+          "Toàn bộ lễ vật và không gian hành lễ do thầy cúng và các già làng đứng ra chuẩn bị.",
+          "Mỗi gia đình tự chuẩn bị riêng lẻ, không có sự góp sức hay đổi công của bà con trong buôn làng."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 15,
+        category: "Phong tục, lễ hội",
+        question: "Trong các nghi thức của Lễ ăn đầu lúa mới, cây nêu được dựng lên mang ý nghĩa gì và thầy cúng ở Khánh Vĩnh thực hiện việc gì sau khi cúng?",
+        options: [
+          "Cây nêu tượng trưng cho ranh giới buôn làng; thầy cúng gieo quẻ tre để xem mùa màng.",
+          "Cây nêu là biểu tượng gắn với không gian cư ngụ của thần lúa (những bông lúa giống được treo lên cây nêu); thầy cúng thực hiện việc xem lưỡi gà sau khi cúng để báo hiệu điềm lành.",
+          "Cây nêu tượng trưng cho cột nhà dài; thầy cúng dùng ống lồ ô gọi hồn tổ tiên.",
+          "Cây nêu dùng để treo rượu cần; thầy cúng làm lễ cắt tiết trâu để tạ ơn Giàng."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 16,
+        category: "Phong tục, lễ hội",
+        question: "Chính quyền huyện Khánh Vĩnh trước đây đã triển khai phục dựng Lễ ăn mừng đầu lúa mới vào ngày tháng năm nào, thuộc dự án nào và với quy mô nghệ nhân ra sao?",
+        options: [
+          "Ngày 03-04-2018, thuộc dự án phát triển du lịch sinh thái, có 50 nghệ nhân tham gia.",
+          "Ngày 31-10-2023, thuộc Dự án 6 về bảo tồn, phát huy giá trị văn hóa truyền thống tốt đẹp của các dân tộc thiểu số gắn với phát triển du lịch, với sự tham gia của hơn 90 nghệ nhân, già làng và diễn viên không chuyên là người dân tộc thiểu số.",
+          "Ngày 04-11-2023, thuộc chương trình bảo tồn nhạc cụ truyền thống, có 68 học viên tham gia.",
+          "Ngày 31-05-2024, thuộc đề án số hóa di sản văn hóa cấp tỉnh, có hơn 100 nghệ nhân tham gia."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 17,
+        category: "Phong tục, lễ hội",
+        question: "Theo nghiên cứu của Trường Đại học Khánh Hòa được dẫn trên trang, một bộ Mã la ở Khánh Hòa cần có tối thiểu bao nhiêu chiếc để được xem là một dàn nhạc cụ hoàn chỉnh, và cách phân loại theo gia đình mẫu hệ (bộ năm chiếc) gọi tên các chiếc như thế nào?",
+        options: [
+          "Từ hai chiếc trở lên; gồm chiêng anh, chiêng em, chiêng chị, chiêng út và chiêng lớn.",
+          "Từ ba chiếc trở lên; bộ năm chiếc gồm: Xa Yna (Chiêng mẹ), Xa Ato (Chiêng cha), Xa Ba lóa (Con gái lớn), Xa Dướp (Con gái thứ), Xa Pen (Con gái út).",
+          "Từ bốn chiếc trở lên; bộ năm chiếc gồm: Xa Yna (Chiêng mẹ), Xa Ba lóa (Con gái lớn), Xa Dướp (Con gái thứ), Xa Pen (Con gái út) và Xa Char (Chiêng ông).",
+          "Đúng năm chiếc; gồm Ato-pa-krúc, Sa-va-lu-ơ, Ru-wơ, Tu-ma-ya và Char."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 18,
+        category: "Phong tục, lễ hội",
+        question: "Kỹ thuật diễn tấu Mã la của người Raglai có điểm nào đặc biệt về cách đánh và cách bố trí đội hình được ghi nhận trên trang?",
+        options: [
+          "Dùng dùi gỗ đánh vào mặt chiêng; chỉ diễn tấu khi ngồi thành vòng tròn quanh bếp lửa.",
+          "Dùng bàn tay trực tiếp đánh vào Mã la và bàn tay còn lại điều chỉnh độ vang, độ ngân, sắc thái âm thanh; đội hình có thể ngồi thành hàng ngang (trong nhà), đứng thành hàng ngang (ngoài trời), hoặc đi thành vòng tròn ngược chiều kim đồng hồ.",
+          "Dùng dùi bọc vải đánh vào vành chiêng; chỉ đứng thành hàng dọc khi diễn tấu ngoài trời.",
+          "Chỉ một người đánh độc tấu bằng cả hai tay; đội hình luôn di chuyển theo chiều kim đồng hồ."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 19,
+        category: "Phong tục, lễ hội",
+        question: "Trong bảng \"Những làn điệu Mã la và ý nghĩa trong đời sống Raglai\" trên trang, làn điệu nào gắn với lễ cưới và làn điệu nào gắn với lễ bỏ mả?",
+        options: [
+          "Ru-wơ gắn với lễ cưới; Tu-ma-ya gắn với lễ bỏ mả.",
+          "Ato-pa-krúc gắn với lễ cưới; Sa-va-lu-ơ gắn với lễ bỏ mả.",
+          "Sa-va-lu-ơ gắn với lễ cưới; Ru-wơ gắn với lễ bỏ mả.",
+          "Tu-ma-ya gắn với lễ cưới; Ato-pa-krúc gắn với lễ bỏ mả."
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 20,
+        category: "Phong tục, lễ hội",
+        question: "Về câu chuyện gìn giữ và truyền dạy Mã la tại khu vực Bắc Khánh Vĩnh, năm 2023 ông Cao Văn Nghiệp và nghệ nhân Cao Văn Binh đã truyền dạy cách sử dụng Mã la cho bao nhiêu học viên?",
+        options: [
+          "50 học viên tại xã Khánh Bình.",
+          "68 học viên tại Khánh Vĩnh.",
+          "90 học viên tại thôn Bến Khế.",
+          "68 nghệ nhân tại Trường Đại học Khánh Hòa."
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 21,
+        category: "Trang phục",
+        question: "Hai gam màu chủ đạo gắn liền với trang phục truyền thống xưa của người Raglai là gì?",
+        options: [
+          "Đỏ tươi và vàng rực",
+          "Đen và trắng",
+          "Xanh rêu và nâu đất",
+          "Chàm đậm và cam đất"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 22,
+        category: "Trang phục",
+        question: "Trong trang phục cổ truyền của người Raglai, màu sắc nào thường giữ vai trò chủ đạo và màu nào mang tính chất trang trí, điểm xuyết?",
+        options: [
+          "Màu trắng chủ đạo, màu đen trang trí",
+          "Màu đen chủ đạo, màu trắng trang trí",
+          "Cả hai màu đều có tỷ lệ bằng nhau tuyệt đối",
+          "Màu đen dùng cho lễ hội, màu trắng chỉ dùng cho ngày thường"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 23,
+        category: "Trang phục",
+        question: "Trang phục truyền thống của nam giới Raglai xưa thường gắn với kiểu trang phục đơn giản nào?",
+        options: [
+          "Áo dài xẻ tà và quần ống rộng",
+          "Áo khoác chui đầu và quần bó gối",
+          "Đóng khố đơn giản (như khố / cà giọt)",
+          "Áo bà ba và khăn rằn quấn cổ"
+        ],
+        answerIndex: 2
+      },
+      {
+        id: 24,
+        category: "Trang phục",
+        question: "Trang phục truyền thống của phụ nữ Raglai xưa thường gồm những phần cơ bản nào?",
+        options: [
+          "Váy tấm quấn và áo cộc luồn đầu",
+          "Yếm đào và váy xếp ly dài chấm gót",
+          "Áo tứ thân và thắt lưng lụa",
+          "Quần dài ống rộng và áo sơ mi cài nút"
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 25,
+        category: "Trang phục",
+        question: "Những loại trang sức nào thường được phụ nữ Raglai kết hợp cùng trang phục truyền thống?",
+        options: [
+          "Vòng cổ, vòng tay, vòng cườm, bông tai bằng đồng thau hoặc bạc",
+          "Trâm cài tóc bằng ngà voi và kiềng vàng bản lớn",
+          "Khuyên mũi bằng đá quý và chuỗi hạt gỗ trầm",
+          "Vòng chân bằng sắt và dây chuyền vỏ sò"
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 26,
+        category: "Trang phục",
+        question: "Chiều dài ống tay áo trong dáng áo truyền thống của người Raglai thường có đặc điểm gì để làm nổi bật đồ trang sức ở tay?",
+        options: [
+          "Dài trùm qua mu bàn tay và có khuy cài",
+          "Ngắn đến nách như áo ba lỗ",
+          "Dài tới khoảng giữa cẳng tay (hoặc dạng chia khoang) để khoe vòng tay, vòng cườm",
+          "Tay áo loe rộng chạm đất"
+        ],
+        answerIndex: 2
+      },
+      {
+        id: 27,
+        category: "Trang phục",
+        question: "Dưới gấu váy truyền thống của phụ nữ Raglai thường có đặc điểm trang trí nào?",
+        options: [
+          "Đính tua rua kim loại dài suốt gấu váy",
+          "Thêu dải hoa văn trang trí ở phần gấu váy",
+          "Để trơn hoàn toàn, không có đường viền hay hoa văn",
+          "Gấp nếp lớn cố định bằng chỉ màu đỏ"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 28,
+        category: "Trang phục",
+        question: "Trong các dịp lễ hội, nghi lễ hay trình diễn văn hóa, trang phục Raglai hiện nay thường được biến tấu hoặc điểm xuyết thêm yếu tố gì?",
+        options: [
+          "Thêm màu sắc và họa tiết để tạo sự nổi bật, rực rỡ hơn trong ngày hội",
+          "Lược bỏ toàn bộ hoa văn để giữ nét tối giản",
+          "Chuyển sang mặc đồng phục thống nhất cho mọi lứa tuổi",
+          "Chỉ sử dụng chất liệu nhựa tổng hợp chống nước"
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 29,
+        category: "Trang phục",
+        question: "Một thực tế được nhiều tài liệu nghiên cứu về văn hóa Raglai nhắc đến liên quan đến trang phục truyền thống là gì?",
+        options: [
+          "Nhiều y phục cổ truyền từng bị mai một hoặc thất truyền qua thời gian, cần được sưu tầm, khôi phục và truyền dạy",
+          "Trang phục Raglai chưa bao giờ thay đổi qua các thế kỷ",
+          "Người Raglai chỉ mặc trang phục truyền thống vào mùa đông",
+          "Trang phục Raglai chỉ dành riêng cho già làng và thầy cúng"
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 30,
+        category: "Trang phục",
+        question: "Việc gìn giữ và mặc trang phục truyền thống trong đời sống hiện nay mang lại ý nghĩa gì cho cộng đồng Raglai?",
+        options: [
+          "Chỉ nhằm mục đích chụp ảnh lưu niệm cá nhân",
+          "Góp phần bảo tồn bản sắc văn hóa dân tộc, nuôi dưỡng niềm tự hào và kết nối thế hệ trẻ với cội nguồn",
+          "Thay thế hoàn toàn trang phục thường ngày trong mọi công việc",
+          "Làm giảm sự giao lưu văn hóa giữa các dân tộc anh em"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 31,
+        category: "Nhạc cụ",
+        question: "Nhạc cụ gõ bằng đồng tiêu biểu nhất trong đời sống lễ hội và tín ngưỡng của người Raglai được gọi là gì?",
+        options: [
+          "Cồng chiêng",
+          "Mã la (hay char)",
+          "Trống paranưng",
+          "Đàn t'rưng"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 32,
+        category: "Nhạc cụ",
+        question: "Điểm khác biệt dễ nhận thấy về cấu tạo của mã la Raglai so với nhiều loại chiêng khác là gì?",
+        options: [
+          "Có núm vú ở chính giữa và dây da treo ngang",
+          "Không có núm và quai xách, khi đánh thường dùng bàn tay gõ trực tiếp",
+          "Làm hoàn toàn bằng gỗ quý và mặt bịt da trâu",
+          "Chỉ gồm một chiếc duy nhất có kích thước lớn"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 33,
+        category: "Nhạc cụ",
+        question: "Trong đời sống văn hóa và tín ngưỡng của người Raglai, mã la được trân trọng như thế nào?",
+        options: [
+          "Chỉ dùng làm đồ trang trí trong nhà trưởng buôn",
+          "Là nhạc cụ thiêng, tài sản quý giá, được đặt ở nơi trang trọng và thường làm lễ xin phép Giàng trước khi sử dụng",
+          "Chỉ được sử dụng trong lao động sản xuất trên nương rẫy",
+          "Là nhạc cụ dùng riêng cho trẻ em tập làm quen với âm nhạc"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 34,
+        category: "Nhạc cụ",
+        question: "Đàn Chapi truyền thống của người Raglai được làm chủ yếu từ vật liệu tự nhiên nào?",
+        options: [
+          "Thân cây bương và dây đồng",
+          "Ống tre / lồ ô già và chính vỏ tre được róc tách làm dây đàn",
+          "Bầu khô và dây cước",
+          "Gỗ thông và dây nilon"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 35,
+        category: "Nhạc cụ",
+        question: "Cách điều chỉnh độ cao thấp (trầm hay bổng) của dây đàn Chapi được thực hiện bằng thao tác nào?",
+        options: [
+          "Vặn các khóa vặn bằng kim loại ở đầu đàn",
+          "Dịch chuyển các miếng đôn tre nhỏ ở đầu dây để tăng hoặc giảm độ căng",
+          "Nhúng thân đàn vào nước trước khi gảy",
+          "Thay dây mới cho từng bài nhạc"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 36,
+        category: "Nhạc cụ",
+        question: "Trong đời sống thường ngày cũng như sinh hoạt cộng đồng, đàn Chapi thường gắn với hoàn cảnh nào của người Raglai?",
+        options: [
+          "Chỉ dùng độc tấu trong các nghi lễ tang ma",
+          "Dùng trong sinh hoạt, hát ca, giao lưu hoặc mang theo khi lên rẫy, đi rừng để giải sầu, tâm tình",
+          "Chỉ được biểu diễn trên sân khấu lớn",
+          "Chỉ dành cho phụ nữ lớn tuổi sử dụng"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 37,
+        category: "Nhạc cụ",
+        question: "Bên cạnh mã la và đàn Chapi, những nhạc cụ truyền thống nào cũng thường xuất hiện trong kho tàng âm nhạc dân gian của người Raglai?",
+        options: [
+          "Đàn đá, kèn sarakel, sáo tacung, sáo talebiloi, khèn bầu",
+          "Đàn bầu, đàn tranh, đàn nguyệt, sáo trúc",
+          "Piano, guitar, trống jazz, kèn trumpet",
+          "Đàn nhị, đàn tỳ bà, sênh tiền, phách"
+        ],
+        answerIndex: 0
+      },
+      {
+        id: 38,
+        category: "Nhạc cụ",
+        question: "Trong việc gọi tên và sắp xếp các chiếc trong một bộ mã la, người Raglai thường ví von các chiếc theo mối quan hệ nào?",
+        options: [
+          "Thứ tự các con số từ 1 đến 10",
+          "Các thành viên trong gia đình (như mẹ, cha, các con từ lớn đến út)",
+          "Tên các loài chim sống trên núi",
+          "Tên các mùa mưa và mùa nắng"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 39,
+        category: "Nhạc cụ",
+        question: "Vì sao nhiều nhạc cụ truyền thống của người Raglai hiện nay cần được quan tâm bảo tồn và truyền dạy?",
+        options: [
+          "Vì chất liệu chế tác không còn tồn tại trong tự nhiên",
+          "Vì một số nhạc cụ và kỹ thuật diễn tấu có nguy cơ mai một, cần truyền dạy lại cho thế hệ trẻ để giữ gìn bản sắc",
+          "Vì các nhạc cụ này đã bị cấm sử dụng trong lễ hội",
+          "Vì người Raglai đã chuyển sang dùng hoàn toàn nhạc cụ điện tử"
+        ],
+        answerIndex: 1
+      },
+      {
+        id: 40,
+        category: "Nhạc cụ",
+        question: "Việc gìn giữ và phát huy các nhạc cụ truyền thống như mã la, đàn Chapi, đàn đá có ý nghĩa gì đối với văn hóa Raglai?",
+        options: [
+          "Góp phần lưu giữ \"linh hồn\" văn hóa, gắn kết cộng đồng và quảng bá bản sắc dân tộc Raglai",
+          "Chỉ phục vụ mục đích thương mại hóa sản phẩm thủ công",
+          "Làm lu mờ các loại hình nghệ thuật dân gian khác",
+          "Chỉ có giá trị nghiên cứu lịch sử, không còn ý nghĩa hiện tại"
+        ],
+        answerIndex: 0
+      }
+    ];
+
+    const CATEGORY_ORDER = ["Ngôn ngữ", "Phong tục, lễ hội", "Trang phục", "Nhạc cụ"];
+    const LETTERS = ["A", "B", "C", "D"];
+    const KEY_RECORDS = "raglai_quiz_thongke_records_v1";
+    const KEY_LOCKED_USERS = "raglai_quiz_thongke_locked_v1";
+    const TOTAL_QUIZ_QUESTIONS = 40;
+    const QUIZ_TIME_SECONDS = 25 * 60;
+    const answeredQuestions = new Set();
+    const quizElement = document.getElementById("quiz");
+    const scoreElement = document.getElementById("score");
+    const answeredElement = document.getElementById("answered");
+    const timerElement = document.getElementById("timer");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const completionElement = document.getElementById("completion");
+    let score = 0;
+    let secondsRemaining = QUIZ_TIME_SECONDS;
+    let finished = false;
+    let timerInterval;
+    let audioContext;
+    let currentUser = null;
+    let hasRecordedStat = false;
+
+    function renderQuiz() {
+      quizElement.innerHTML = "";
+      CATEGORY_ORDER.forEach((category, categoryIndex) => {
+        const questions = QUIZ_40_QUESTIONS.filter(question => question.category === category);
+        const section = document.createElement("section");
+        section.setAttribute("aria-labelledby", `section-${categoryIndex}`);
+
+        const heading = document.createElement("div");
+        heading.className = "section-heading";
+        const title = document.createElement("h2");
+        title.id = `section-${categoryIndex}`;
+        title.textContent = `${categoryIndex + 1}. ${category}`;
+        const count = document.createElement("span");
+        count.className = "section-count";
+        count.textContent = `${questions.length} câu`;
+        heading.append(title, count);
+        section.append(heading);
+
+        questions.forEach(question => section.append(createQuestionCard(question)));
+        quizElement.append(section);
+      });
+    }
+
+    function createQuestionCard(question) {
+      const card = document.createElement("article");
+      card.className = "question-card";
+      card.id = `question-${question.id}`;
+
+      const meta = document.createElement("p");
+      meta.className = "question-meta";
+      meta.textContent = `Câu ${question.id} · ${question.category}`;
+
+      const title = document.createElement("h3");
+      title.id = `question-title-${question.id}`;
+      title.textContent = question.question;
+
+      const options = document.createElement("div");
+      options.className = "options";
+      options.setAttribute("role", "group");
+      options.setAttribute("aria-labelledby", title.id);
+
+      question.options.forEach((optionText, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.type = "button";
+        button.dataset.questionId = String(question.id);
+        button.dataset.optionIndex = String(index);
+        button.setAttribute("aria-label", `${LETTERS[index]}. ${optionText}`);
+
+        const letter = document.createElement("span");
+        letter.className = "option-letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = LETTERS[index];
+        const text = document.createElement("span");
+        text.textContent = optionText;
+        button.append(letter, text);
+        button.addEventListener("click", () => selectAnswer(question, index, options, feedback));
+        options.append(button);
+      });
+
+      const feedback = document.createElement("div");
+      feedback.className = "feedback";
+      feedback.hidden = true;
+      feedback.setAttribute("role", "status");
+
+      card.append(meta, title, options, feedback);
+      return card;
+    }
+
+    function createReactionSvg(isCorrect) {
+      const face = isCorrect ? "😊" : "😅";
+      const fill = isCorrect ? "#d9f3e5" : "#ffe1df";
+      const stroke = isCorrect ? "#238456" : "#c64d55";
+      const label = isCorrect ? "Meme vui mừng" : "Meme tiếc nuối";
+      return `<svg viewBox="0 0 64 64" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="29" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="32" y="43" text-anchor="middle" font-size="35">${face}</text></svg>`;
+    }
+
+    function selectAnswer(question, selectedIndex, options, feedback) {
+      if (finished || answeredQuestions.has(question.id)) return;
+
+      answeredQuestions.add(question.id);
+      const isCorrect = selectedIndex === question.answerIndex;
+      if (isCorrect) score += 1;
+      options.querySelectorAll(".option").forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.answerIndex) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("incorrect");
+      });
+
+      feedback.className = `feedback ${isCorrect ? "good" : "bad"}`;
+      const message = isCorrect
+        ? "Chính xác! Bạn chọn đúng rồi."
+        : `Chưa chính xác. Đáp án đúng là ${LETTERS[question.answerIndex]}.`;
+      feedback.innerHTML = `${createReactionSvg(isCorrect)}<div><strong>${isCorrect ? "Tuyệt vời!" : "Rất tiếc!"}</strong><span>${message}</span></div>`;
+      feedback.hidden = false;
+      playFeedbackSound(isCorrect);
+      updateDashboard();
+
+      if (answeredQuestions.size === QUIZ_40_QUESTIONS.length) {
+        finishQuiz("Bạn đã hoàn thành tất cả câu hỏi!", "Hoàn thành");
+      }
+    }
+
+    function playFeedbackSound(isCorrect) {
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) return;
+      if (!audioContext) audioContext = new AudioContextConstructor();
+      if (audioContext.state === "suspended") audioContext.resume();
+
+      const now = audioContext.currentTime;
+      const notes = isCorrect
+        ? [{ frequency: 660, start: 0 }, { frequency: 880, start: 0.13 }]
+        : [{ frequency: 260, start: 0 }, { frequency: 190, start: 0.14 }];
+
+      notes.forEach(note => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(note.frequency, now + note.start);
+        gain.gain.setValueAtTime(0.0001, now + note.start);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + note.start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + 0.17);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now + note.start);
+        oscillator.stop(now + note.start + 0.18);
+      });
+    }
+
+    function updateDashboard() {
+      scoreElement.textContent = String(score);
+      answeredElement.textContent = String(answeredQuestions.size);
+      progressFill.style.width = `${(answeredQuestions.size / QUIZ_40_QUESTIONS.length) * 100}%`;
+      progressBar.setAttribute("aria-valuenow", String(answeredQuestions.size));
+      progressText.textContent = finished
+        ? `Kết quả: ${score} / ${QUIZ_40_QUESTIONS.length} câu đúng.`
+        : `Đã trả lời ${answeredQuestions.size} / ${QUIZ_40_QUESTIONS.length} câu.`;
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+      const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+      return `${minutes}:${seconds}`;
+    }
+
+    function updateTimer() {
+      timerElement.textContent = formatTime(secondsRemaining);
+      timerElement.classList.toggle("warning", secondsRemaining <= 60);
+    }
+
+    function finishQuiz(message, status) {
+      if (finished) return;
+      finished = true;
+      window.clearInterval(timerInterval);
+      quizElement.querySelectorAll(".option").forEach(button => { button.disabled = true; });
+      completionElement.textContent = `${message} Điểm số của bạn: ${score} / ${QUIZ_40_QUESTIONS.length}.`;
+      completionElement.hidden = false;
+      updateDashboard();
+      recordQuizResult(status);
+    }
+
+    function startTimer() {
+      window.clearInterval(timerInterval);
+      timerInterval = window.setInterval(() => {
+        if (finished) return;
+        secondsRemaining -= 1;
+        updateTimer();
+        if (secondsRemaining <= 0) {
+          secondsRemaining = 0;
+          updateTimer();
+          finishQuiz("Đã hết giờ.", "Hết giờ");
+        }
+      }, 1000);
+    }
+
+    function resetQuiz() {
+      if (currentUser && !finished) {
+        const shouldExit = window.confirm("Thoát bài làm hiện tại? Thông tin này sẽ không thể bắt đầu lại trên trình duyệt này.");
+        if (!shouldExit) return;
+        finishQuiz("Bài làm đã được kết thúc sớm.", "Thoát giữa chừng");
+      }
+
+      window.clearInterval(timerInterval);
+      if (audioContext && audioContext.state !== "closed") audioContext.close();
+      audioContext = undefined;
+      currentUser = null;
+      hasRecordedStat = false;
+      answeredQuestions.clear();
+      score = 0;
+      secondsRemaining = QUIZ_TIME_SECONDS;
+      finished = false;
+      completionElement.hidden = true;
+      completionElement.textContent = "";
+      document.getElementById("statsMessage").textContent = "";
+      document.getElementById("statsMessage").className = "stats-message";
+      renderQuiz();
+      updateDashboard();
+      updateTimer();
+      document.getElementById("quizBody").hidden = true;
+      document.getElementById("authGate").hidden = false;
+      document.getElementById("authMsg").textContent = "Nhập thông tin học sinh để bắt đầu một lượt làm bài mới.";
+      document.getElementById("authMsg").className = "auth-message";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("resetButton").addEventListener("click", resetQuiz);
+
+    function makeUserId(hoTen, lop, truong) {
+      return [hoTen, lop, truong]
+        .map(value => String(value || "").trim().toLowerCase().replace(/\s+/g, " "))
+        .join("||");
+    }
+
+    function readStoredArray(key) {
+      const saved = window.localStorage.getItem(key);
+      if (saved === null) return [];
+      let parsed;
+      try {
+        parsed = JSON.parse(saved);
+      } catch {
+        throw new Error("Dữ liệu thống kê trong trình duyệt không hợp lệ.");
+      }
+      if (!Array.isArray(parsed)) {
+        throw new Error("Dữ liệu thống kê trong trình duyệt không đúng định dạng.");
+      }
+      return parsed;
+    }
+
+    function getLockedUsers() {
+      return readStoredArray(KEY_LOCKED_USERS);
+    }
+
+    function addLockedUser(userId) {
+      const users = getLockedUsers();
+      if (!users.includes(userId)) {
+        users.push(userId);
+        window.localStorage.setItem(KEY_LOCKED_USERS, JSON.stringify(users));
+      }
+    }
+
+    function getSavedStats() {
+      return readStoredArray(KEY_RECORDS);
+    }
+
+    function saveStatsList(list) {
+      window.localStorage.setItem(KEY_RECORDS, JSON.stringify(list));
+    }
+
+    function updateStatsSummary() {
+      const countElement = document.getElementById("statsCount");
+      try {
+        const records = getSavedStats();
+        countElement.textContent = `Đã lưu ${records.length} lượt làm trên trình duyệt này.`;
+      } catch (error) {
+        countElement.textContent = error.message;
+      }
+    }
+
+    function startQuizLocalOnce(hoTen, lop, truong) {
+      const ten = String(hoTen || "").trim();
+      const lopHoc = String(lop || "").trim();
+      const tenTruong = String(truong || "").trim();
+      if (!ten || !lopHoc || !tenTruong) {
+        return { ok: false, msg: "Vui lòng nhập đầy đủ Họ và tên, Lớp và Trường." };
+      }
+
+      const userId = makeUserId(ten, lopHoc, tenTruong);
+      if (getLockedUsers().includes(userId)) {
+        return { ok: false, msg: "Thông tin này đã làm bài 1 lần trên trình duyệt này." };
+      }
+
+      addLockedUser(userId);
+      currentUser = { userId, hoTen: ten, lop: lopHoc, truong: tenTruong };
+      score = 0;
+      secondsRemaining = QUIZ_TIME_SECONDS;
+      hasRecordedStat = false;
+      answeredQuestions.clear();
+      finished = false;
+      completionElement.hidden = true;
+      completionElement.textContent = "";
+      renderQuiz();
+      updateDashboard();
+      updateTimer();
+      document.getElementById("authGate").hidden = true;
+      document.getElementById("quizBody").hidden = false;
+      document.getElementById("progressText").textContent = "Bắt đầu làm bài — bạn có 25 phút.";
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return { ok: true };
+    }
+
+    function recordQuizResult(trangThai = "Hoàn thành") {
+      if (!currentUser || hasRecordedStat) return;
+      hasRecordedStat = true;
+      window.clearInterval(timerInterval);
+      try {
+        const records = getSavedStats();
+        records.push({
+          thoiGianNop: new Date().toLocaleString("vi-VN"),
+          hoTen: currentUser.hoTen,
+          lop: currentUser.lop,
+          truong: currentUser.truong,
+          diem: score,
+          soCauDung: score,
+          tongCau: TOTAL_QUIZ_QUESTIONS,
+          thoiGianDaDungGiay: Math.max(0, QUIZ_TIME_SECONDS - Math.max(0, secondsRemaining)),
+          trangThai
+        });
+        saveStatsList(records);
+        updateStatsSummary();
+        document.getElementById("statsMessage").textContent = "Đã lưu kết quả vào thống kê của trình duyệt.";
+        document.getElementById("statsMessage").className = "stats-message success";
+        completionElement.textContent += " Kết quả đã được lưu trên trình duyệt này.";
+      } catch (error) {
+        console.error("Không lưu được kết quả thống kê:", error);
+        document.getElementById("statsMessage").textContent = "Không lưu được thống kê: " + error.message;
+        document.getElementById("statsMessage").className = "stats-message";
+        completionElement.textContent += " Không lưu được kết quả; hãy kiểm tra bộ nhớ trình duyệt.";
+      }
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (currentUser && !hasRecordedStat && !finished) {
+        recordQuizResult("Thoát giữa chừng");
+      }
+    });
+
+    document.getElementById("btnStartQuiz").addEventListener("click", () => {
+      const message = document.getElementById("authMsg");
+      try {
+        const result = startQuizLocalOnce(
+          document.getElementById("inpName").value,
+          document.getElementById("inpClass").value,
+          document.getElementById("inpSchool").value
+        );
+
+        if (!result.ok) {
+          message.textContent = result.msg;
+          message.className = "auth-message";
+        }
+      } catch (error) {
+        console.error("Không thể bắt đầu lượt làm bài:", error);
+        message.textContent = "Không thể lưu trạng thái lượt làm trong trình duyệt. Hãy kiểm tra dung lượng hoặc quyền lưu trữ.";
+        message.className = "auth-message";
+      }
+    });
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function excelCell(value) {
+      const text = String(value ?? "");
+      return escapeHtml(/^\s*[=+\-@]/.test(text) ? `'${text}` : text);
+    }
+
+    function exportThongKeExcelFile(sheetName = "ThongKe") {
+      const rows = getSavedStats();
+      const statsMessage = document.getElementById("statsMessage");
+      if (rows.length === 0) {
+        statsMessage.textContent = "Chưa có kết quả nào để xuất.";
+        statsMessage.className = "stats-message";
+        return;
+      }
+
+      const safeSheetName = String(sheetName || "ThongKe")
+        .split("")
+        .map(character => "\\/?*[]:".includes(character) ? "_" : character)
+        .join("")
+        .slice(0, 31) || "ThongKe";
+      const headers = [
+        "Thời gian nộp",
+        "Họ và tên",
+        "Lớp",
+        "Trường",
+        "Điểm",
+        "Số câu đúng",
+        "Tổng câu",
+        "Thời gian đã dùng (giây)",
+        "Trạng thái"
+      ];
+      const htmlRows = rows.map(record => `
+        <tr>
+          <td>${excelCell(record.thoiGianNop)}</td>
+          <td>${excelCell(record.hoTen)}</td>
+          <td>${excelCell(record.lop)}</td>
+          <td>${excelCell(record.truong)}</td>
+          <td>${excelCell(record.diem)}</td>
+          <td>${excelCell(record.soCauDung)}</td>
+          <td>${excelCell(record.tongCau)}</td>
+          <td>${excelCell(record.thoiGianDaDungGiay)}</td>
+          <td>${excelCell(record.trangThai)}</td>
+        </tr>
+      `).join("");
+      const excelContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>${escapeHtml(safeSheetName)}</x:Name>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml>
+        </head>
+        <body>
+          <table border="1">
+            <thead><tr>${headers.map(header => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", excelContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${safeSheetName}_Quiz_Raglai.xls`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      statsMessage.textContent = `Đã xuất ${rows.length} lượt làm.`;
+      statsMessage.className = "stats-message success";
+    }
+
+    document.getElementById("exportStatsButton").addEventListener("click", () => {
+      try {
+        exportThongKeExcelFile("ThongKe");
+      } catch (error) {
+        console.error("Không thể xuất file thống kê:", error);
+        const statsMessage = document.getElementById("statsMessage");
+        statsMessage.textContent = `Không thể xuất file: ${error.message}`;
+        statsMessage.className = "stats-message";
+      }
+    });
+
+    const qrForm = document.getElementById("qrForm");
+    const qrResult = document.getElementById("qrResult");
+    const qrPlaceholder = document.getElementById("qrPlaceholder");
+    const downloadQrButton = document.getElementById("downloadQr");
+    let currentQrUrl = "";
+
+    qrForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const field = document.getElementById("quizUrl");
+      const urlText = field.value.trim();
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(urlText);
+      } catch {
+        field.setCustomValidity("Vui lòng nhập một đường dẫn hợp lệ.");
+        field.reportValidity();
+        return;
+      }
+
+      if (parsedUrl.protocol !== "https:") {
+        field.setCustomValidity("Đường dẫn quiz phải bắt đầu bằng https://.");
+        field.reportValidity();
+        return;
+      }
+
+      field.setCustomValidity("");
+      if (typeof window.QRCode !== "function") {
+        qrPlaceholder.textContent = "Không tải được thư viện qrcodejs. Hãy kiểm tra kết nối mạng rồi thử lại.";
+        downloadQrButton.classList.remove("visible");
+        return;
+      }
+
+      currentQrUrl = parsedUrl.href;
+      qrResult.querySelectorAll("canvas, img, .qr-message").forEach(element => element.remove());
+      qrPlaceholder.hidden = true;
+      downloadQrButton.classList.remove("visible");
+      new QRCode(qrResult, {
+        text: currentQrUrl,
+        width: 190,
+        height: 190,
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      downloadQrButton.classList.add("visible");
+    });
+
+    document.getElementById("quizUrl").addEventListener("input", event => {
+      event.currentTarget.setCustomValidity("");
+    });
+
+    downloadQrButton.addEventListener("click", () => {
+      const canvas = qrResult.querySelector("canvas");
+      const image = qrResult.querySelector("img");
+      const imageUrl = canvas ? canvas.toDataURL("image/png") : image ? image.src : "";
+      if (!imageUrl) return;
+
+      const link = document.createElement("a");
+      link.href = imageUrl;
+      link.download = "quiz-raglai-bac-khanh-vinh-qr.png";
+      document.body.append(link);
+      link.click();
+      link.remove();
+    });
+
+    renderQuiz();
+    updateDashboard();
+    updateTimer();
+    updateStatsSummary();
+  </script>
+</body>
+</html>
