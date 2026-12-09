@@ -285,96 +285,47 @@
     .feedback span { font-size: .92rem; }
 
     .completion {
-      margin: 24px 0;
-      padding: 18px 20px;
-      border: 1px solid #bfd7ff;
-      border-radius: 15px;
-      background: #eef5ff;
-      color: #25457e;
-      font-weight: 700;
-    }
-
-    .completion.error {
-      border-color: #e5a1a5;
-      background: var(--red-pale);
-      color: #96323b;
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(18, 30, 55, .58);
     }
 
     .completion[hidden] { display: none; }
 
-    .qr-panel {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 230px;
-      gap: 24px;
-      align-items: center;
-      margin-top: 38px;
-      padding: clamp(20px, 4vw, 30px);
-      border: 1px solid var(--line);
-      border-radius: 20px;
+    .completion-card {
+      width: min(100%, 440px);
+      padding: clamp(26px, 6vw, 40px);
+      border: 1px solid #bfd7ff;
+      border-radius: 22px;
       background: var(--surface);
-      box-shadow: var(--shadow);
-    }
-
-    .qr-panel h2 { margin: 0; font-size: 1.35rem; }
-    .qr-panel p { margin: 7px 0 16px; color: var(--muted); font-size: .93rem; }
-    .qr-form { display: flex; gap: 9px; }
-
-    .qr-form input {
-      width: 100%;
-      min-width: 0;
-      padding: 11px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      color: var(--ink);
-    }
-
-    .qr-result {
-      min-height: 230px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 16px;
-      background: #fafcff;
-      color: var(--muted);
+      box-shadow: 0 24px 70px rgba(18, 30, 55, .25);
       text-align: center;
-      font-size: .85rem;
     }
 
-    .qr-result canvas, .qr-result img {
-      max-width: 100%;
-      height: auto;
-      padding: 5px;
-      background: #fff;
+    .completion-card h2 { margin: 0; font-size: 1.5rem; }
+    .completion-score {
+      margin: 12px 0;
+      color: var(--blue);
+      font-size: clamp(2.5rem, 12vw, 4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
     }
 
-    .download-button {
-      display: none;
-      border: 1px solid #c8d3e2;
-      border-radius: 9px;
-      padding: 7px 11px;
-      background: #fff;
+    .completion-praise {
+      margin: 0 0 16px;
       color: var(--ink);
-      font-size: .85rem;
+      font-size: 1.02rem;
       font-weight: 700;
     }
 
-    .download-button.visible { display: inline-block; }
-    .qr-message { color: var(--red); font-size: .88rem; }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
+    .completion-message { min-height: 1.6em; margin: 0 0 22px; color: var(--muted); }
+    .completion-message.error { color: var(--red); }
+    .completion-exit { min-width: 140px; }
 
     @media (max-width: 620px) {
       .page { width: min(100% - 20px, 940px); padding-top: 12px; }
@@ -384,10 +335,6 @@
       .stat-label { font-size: .72rem; }
       .dashboard-actions { align-items: flex-start; }
       .dashboard-actions span { max-width: 56%; }
-      .qr-panel { grid-template-columns: 1fr; }
-      .qr-result { min-height: 190px; }
-      .qr-form { flex-direction: column; }
-      .qr-form .primary-button { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -446,21 +393,13 @@
     </header>
 
     <div id="quiz"></div>
-    <div class="completion" id="completion" role="status" hidden></div>
-
-    <section class="qr-panel" aria-labelledby="qrTitle">
-      <div>
-        <h2 id="qrTitle">Chia sẻ bài quiz</h2>
-        <p>Dán đường dẫn quiz công khai bắt đầu bằng <strong>https://</strong>, sau đó tạo mã QR để chia sẻ hoặc tải về.</p>
-        <form class="qr-form" id="qrForm">
-          <label class="sr-only" for="quizUrl">Link quiz công khai</label>
-          <input id="quizUrl" type="url" inputmode="url" placeholder="https://example.com/quiz" autocomplete="url" required>
-          <button class="primary-button" type="submit">Tạo mã QR</button>
-        </form>
-      </div>
-      <div class="qr-result" id="qrResult" aria-live="polite">
-        <span id="qrPlaceholder">Mã QR sẽ hiển thị tại đây</span>
-        <button class="download-button" id="downloadQr" type="button">Tải mã QR</button>
+    <section class="completion" id="completion" role="dialog" aria-modal="true" aria-labelledby="completionTitle" hidden>
+      <div class="completion-card">
+        <h2 id="completionTitle">Kết quả bài làm</h2>
+        <p class="completion-score"><span id="completionScore">0</span> / 40</p>
+        <p class="completion-praise" id="completionPraise"></p>
+        <p class="completion-message" id="completionMessage" role="status" aria-live="polite"></p>
+        <button class="primary-button completion-exit" id="completionExit" type="button">Thoát</button>
       </div>
     </section>
 
@@ -468,7 +407,6 @@
 
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     const QUIZ_40_QUESTIONS = [
       {
@@ -967,6 +905,9 @@
     const progressFill = document.getElementById("progressFill");
     const progressText = document.getElementById("progressText");
     const completionElement = document.getElementById("completion");
+    const completionScoreElement = document.getElementById("completionScore");
+    const completionPraiseElement = document.getElementById("completionPraise");
+    const completionMessageElement = document.getElementById("completionMessage");
     let score = 0;
     let secondsRemaining = QUIZ_TIME_SECONDS;
     let finished = false;
@@ -1130,8 +1071,14 @@
       finished = true;
       window.clearInterval(timerInterval);
       quizElement.querySelectorAll(".option").forEach(button => { button.disabled = true; });
-      completionElement.textContent = `${message} Điểm số của bạn: ${score} / ${QUIZ_40_QUESTIONS.length}.`;
+      completionScoreElement.textContent = String(score);
+      completionPraiseElement.textContent = score >= 30
+        ? "Xuất sắc! Bạn xứng đáng là người Việt Nam hiểu rõ văn hóa dân tộc Raglai và bản sắc địa phương."
+        : "Bạn đã cố gắng rất tốt! Hãy tiếp tục khám phá và tự hào về văn hóa Raglai, bản sắc địa phương nhé.";
+      completionMessageElement.textContent = message;
+      completionMessageElement.classList.remove("error");
       completionElement.hidden = false;
+      document.getElementById("completionExit").focus();
       updateDashboard();
       recordQuizResult(status);
     }
@@ -1167,8 +1114,9 @@
       secondsRemaining = QUIZ_TIME_SECONDS;
       finished = false;
       completionElement.hidden = true;
-      completionElement.textContent = "";
-      completionElement.classList.remove("error");
+      completionPraiseElement.textContent = "";
+      completionMessageElement.textContent = "";
+      completionMessageElement.classList.remove("error");
       renderQuiz();
       updateDashboard();
       updateTimer();
@@ -1176,10 +1124,15 @@
       document.getElementById("authGate").hidden = false;
       document.getElementById("authMsg").textContent = "Nhập thông tin học sinh để bắt đầu một lượt làm bài mới.";
       document.getElementById("authMsg").className = "auth-message";
+      document.getElementById("inpName").value = "";
+      document.getElementById("inpClass").value = "";
+      document.getElementById("inpSchool").value = "";
       window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("inpName").focus();
     }
 
     document.getElementById("resetButton").addEventListener("click", resetQuiz);
+    document.getElementById("completionExit").addEventListener("click", resetQuiz);
 
     async function postToSheet(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
@@ -1209,8 +1162,10 @@
       answeredQuestions.clear();
       finished = false;
       completionElement.hidden = true;
-      completionElement.textContent = "";
-      completionElement.classList.remove("error");
+      completionScoreElement.textContent = "0";
+      completionPraiseElement.textContent = "";
+      completionMessageElement.textContent = "";
+      completionMessageElement.classList.remove("error");
       renderQuiz();
       updateDashboard();
       updateTimer();
@@ -1226,6 +1181,7 @@
       if (!currentUser || hasRecordedStat) return;
       hasRecordedStat = true;
       window.clearInterval(timerInterval);
+      const submittedUser = currentUser;
       const record = {
         thoiGianNop: new Date().toLocaleString("vi-VN"),
         hoTen: currentUser.hoTen,
@@ -1243,6 +1199,9 @@
         sheetName: "ThongKe",
         thoiGianNop: record.thoiGianNop,
         hoTen: record.hoTen,
+        hoVaTen: record.hoTen,
+        name: record.hoTen,
+        "Họ và Tên": record.hoTen,
         lop: record.lop,
         truong: record.truong,
         diem: record.diem,
@@ -1254,11 +1213,15 @@
         if (response && response.ok === false) {
           throw new Error(response.message || "Google Apps Script từ chối lưu kết quả.");
         }
-        completionElement.textContent += " Kết quả đã được gửi lên bảng thống kê.";
+        if (currentUser === submittedUser && finished) {
+          completionMessageElement.textContent += " Kết quả đã được gửi lên bảng thống kê.";
+        }
       }).catch(error => {
         console.error("Không gửi được kết quả lên Google Sheets:", error);
-        completionElement.classList.add("error");
-        completionElement.textContent += " Không gửi được kết quả lên bảng thống kê. Vui lòng báo giáo viên.";
+        if (currentUser === submittedUser && finished) {
+          completionMessageElement.classList.add("error");
+          completionMessageElement.textContent += " Không gửi được kết quả lên bảng thống kê. Vui lòng báo giáo viên.";
+        }
       });
     }
 
@@ -1312,69 +1275,6 @@
         button.disabled = false;
         button.textContent = "Bắt đầu làm bài";
       }
-    });
-
-    const qrForm = document.getElementById("qrForm");
-    const qrResult = document.getElementById("qrResult");
-    const qrPlaceholder = document.getElementById("qrPlaceholder");
-    const downloadQrButton = document.getElementById("downloadQr");
-    let currentQrUrl = "";
-
-    qrForm.addEventListener("submit", event => {
-      event.preventDefault();
-      const field = document.getElementById("quizUrl");
-      const urlText = field.value.trim();
-      let parsedUrl;
-      try {
-        parsedUrl = new URL(urlText);
-      } catch {
-        field.setCustomValidity("Vui lòng nhập một đường dẫn hợp lệ.");
-        field.reportValidity();
-        return;
-      }
-
-      if (parsedUrl.protocol !== "https:") {
-        field.setCustomValidity("Đường dẫn quiz phải bắt đầu bằng https://.");
-        field.reportValidity();
-        return;
-      }
-
-      field.setCustomValidity("");
-      if (typeof window.QRCode !== "function") {
-        qrPlaceholder.textContent = "Không tải được thư viện qrcodejs. Hãy kiểm tra kết nối mạng rồi thử lại.";
-        downloadQrButton.classList.remove("visible");
-        return;
-      }
-
-      currentQrUrl = parsedUrl.href;
-      qrResult.querySelectorAll("canvas, img, .qr-message").forEach(element => element.remove());
-      qrPlaceholder.hidden = true;
-      downloadQrButton.classList.remove("visible");
-      new QRCode(qrResult, {
-        text: currentQrUrl,
-        width: 190,
-        height: 190,
-        correctLevel: QRCode.CorrectLevel.H
-      });
-      downloadQrButton.classList.add("visible");
-    });
-
-    document.getElementById("quizUrl").addEventListener("input", event => {
-      event.currentTarget.setCustomValidity("");
-    });
-
-    downloadQrButton.addEventListener("click", () => {
-      const canvas = qrResult.querySelector("canvas");
-      const image = qrResult.querySelector("img");
-      const imageUrl = canvas ? canvas.toDataURL("image/png") : image ? image.src : "";
-      if (!imageUrl) return;
-
-      const link = document.createElement("a");
-      link.href = imageUrl;
-      link.download = "quiz-raglai-bac-khanh-vinh-qr.png";
-      document.body.append(link);
-      link.click();
-      link.remove();
     });
 
     renderQuiz();
