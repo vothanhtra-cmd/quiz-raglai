@@ -364,7 +364,7 @@
     </section>
 
     <div id="quizBody" hidden>
-    <header class="hero">
+    <header class="hero" id="quizDashboard">
       <p class="eyebrow">Khám phá di sản địa phương</p>
       <h1>Văn hóa Raglai<br>Bắc Khánh Vĩnh</h1>
       <p class="intro">40 câu hỏi trắc nghiệm về ngôn ngữ, phong tục – lễ hội, trang phục và nhạc cụ. Chọn một đáp án cho mỗi câu để xem kết quả ngay.</p>
@@ -388,7 +388,7 @@
       </div>
       <div class="dashboard-actions">
         <span id="progressText">Bắt đầu làm bài — bạn có 25 phút.</span>
-        <button class="primary-button" id="resetButton" type="button">Làm lại bài</button>
+        <button class="primary-button" id="resetButton" type="button">Kết thúc bài làm</button>
       </div>
     </header>
 
@@ -1071,6 +1071,8 @@
       finished = true;
       window.clearInterval(timerInterval);
       quizElement.querySelectorAll(".option").forEach(button => { button.disabled = true; });
+      document.getElementById("quizDashboard").hidden = true;
+      quizElement.hidden = true;
       completionScoreElement.textContent = String(score);
       completionPraiseElement.textContent = score >= 30
         ? "Xuất sắc! Bạn xứng đáng là người Việt Nam hiểu rõ văn hóa dân tộc Raglai và bản sắc địa phương."
@@ -1079,7 +1081,6 @@
       completionMessageElement.classList.remove("error");
       completionElement.hidden = false;
       document.getElementById("completionExit").focus();
-      updateDashboard();
       recordQuizResult(status);
     }
 
@@ -1098,12 +1099,6 @@
     }
 
     function resetQuiz() {
-      if (currentUser && !finished) {
-        const shouldExit = window.confirm("Thoát bài làm hiện tại? Thông tin này sẽ không thể bắt đầu lại trên trình duyệt này.");
-        if (!shouldExit) return;
-        finishQuiz("Bài làm đã được kết thúc sớm.", "Thoát giữa chừng");
-      }
-
       window.clearInterval(timerInterval);
       if (audioContext && audioContext.state !== "closed") audioContext.close();
       audioContext = undefined;
@@ -1120,6 +1115,8 @@
       renderQuiz();
       updateDashboard();
       updateTimer();
+      document.getElementById("quizDashboard").hidden = false;
+      quizElement.hidden = false;
       document.getElementById("quizBody").hidden = true;
       document.getElementById("authGate").hidden = false;
       document.getElementById("authMsg").textContent = "Nhập thông tin học sinh để bắt đầu một lượt làm bài mới.";
@@ -1131,7 +1128,9 @@
       document.getElementById("inpName").focus();
     }
 
-    document.getElementById("resetButton").addEventListener("click", resetQuiz);
+    document.getElementById("resetButton").addEventListener("click", () => {
+      finishQuiz("Bài làm đã được kết thúc.", "Kết thúc sớm");
+    });
     document.getElementById("completionExit").addEventListener("click", resetQuiz);
 
     async function postToSheet(payload) {
@@ -1162,6 +1161,8 @@
       answeredQuestions.clear();
       finished = false;
       completionElement.hidden = true;
+      document.getElementById("quizDashboard").hidden = false;
+      quizElement.hidden = false;
       completionScoreElement.textContent = "0";
       completionPraiseElement.textContent = "";
       completionMessageElement.textContent = "";
