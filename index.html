@@ -294,6 +294,12 @@
       font-weight: 700;
     }
 
+    .completion.error {
+      border-color: #e5a1a5;
+      background: var(--red-pale);
+      color: #96323b;
+    }
+
     .completion[hidden] { display: none; }
 
     .qr-panel {
@@ -337,20 +343,6 @@
       text-align: center;
       font-size: .85rem;
     }
-
-    .local-stats {
-      margin-top: 18px;
-      padding: 18px 20px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: #fff;
-    }
-
-    .local-stats h2 { margin: 0; font-size: 1.15rem; }
-    .local-stats p { margin: 5px 0 12px; color: var(--muted); font-size: .9rem; }
-    .stats-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .stats-message { min-height: 1.4em; margin: 9px 0 0 !important; color: var(--red) !important; }
-    .stats-message.success { color: var(--green) !important; }
 
     .qr-result canvas, .qr-result img {
       max-width: 100%;
@@ -407,7 +399,7 @@
   <main class="page">
     <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
       <h2 id="authTitle">Đăng nhập thông tin làm bài</h2>
-      <p class="auth-intro">Mỗi học sinh chỉ được làm bài một lần. Kết quả sẽ được gửi vào bảng thống kê và lưu trên trình duyệt này.</p>
+      <p class="auth-intro">Mỗi học sinh chỉ được làm bài một lần. Kết quả sẽ được gửi vào bảng thống kê tập trung.</p>
       <div class="auth-field">
         <label for="inpName">Họ và tên</label>
         <input id="inpName" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" required>
@@ -474,14 +466,6 @@
 
     </div>
 
-    <section class="local-stats" aria-labelledby="statsTitle">
-      <h2 id="statsTitle">Thống kê trên trình duyệt này</h2>
-      <p id="statsCount">Đang tải số liệu...</p>
-      <div class="stats-toolbar">
-        <button class="primary-button" id="exportStatsButton" type="button">Xuất Excel (ThongKe)</button>
-      </div>
-      <p class="stats-message" id="statsMessage" role="status" aria-live="polite"></p>
-    </section>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -971,9 +955,7 @@
 
     const CATEGORY_ORDER = ["Ngôn ngữ", "Phong tục, lễ hội", "Trang phục", "Nhạc cụ"];
     const LETTERS = ["A", "B", "C", "D"];
-    const KEY_RECORDS = "raglai_quiz_thongke_records_v1";
-    const KEY_LOCKED_USERS = "raglai_quiz_thongke_locked_v1";
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsN3n42TfK7uOl_PXhFdKKT_LHbHuix3HGfu2Cp2uq6kPLHB1J6_FDw7eflHk_6YmQ/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRRhw3dM0cJLz0Ujb8wR0MAhLLbTlZGlUojj6MDjRepiTtHn6oAi-nXvG3C973jAaq0A/exec";
     const TOTAL_QUIZ_QUESTIONS = 40;
     const QUIZ_TIME_SECONDS = 25 * 60;
     const answeredQuestions = new Set();
@@ -1186,8 +1168,7 @@
       finished = false;
       completionElement.hidden = true;
       completionElement.textContent = "";
-      document.getElementById("statsMessage").textContent = "";
-      document.getElementById("statsMessage").className = "stats-message";
+      completionElement.classList.remove("error");
       renderQuiz();
       updateDashboard();
       updateTimer();
@@ -1199,47 +1180,6 @@
     }
 
     document.getElementById("resetButton").addEventListener("click", resetQuiz);
-
-    function makeUserId(hoTen, lop, truong) {
-      return [hoTen, lop, truong]
-        .map(value => String(value || "").trim().toLowerCase().replace(/\s+/g, " "))
-        .join("||");
-    }
-
-    function readStoredArray(key) {
-      const saved = window.localStorage.getItem(key);
-      if (saved === null) return [];
-      let parsed;
-      try {
-        parsed = JSON.parse(saved);
-      } catch {
-        throw new Error("Dữ liệu thống kê trong trình duyệt không hợp lệ.");
-      }
-      if (!Array.isArray(parsed)) {
-        throw new Error("Dữ liệu thống kê trong trình duyệt không đúng định dạng.");
-      }
-      return parsed;
-    }
-
-    function getLockedUsers() {
-      return readStoredArray(KEY_LOCKED_USERS);
-    }
-
-    function addLockedUser(userId) {
-      const users = getLockedUsers();
-      if (!users.includes(userId)) {
-        users.push(userId);
-        window.localStorage.setItem(KEY_LOCKED_USERS, JSON.stringify(users));
-      }
-    }
-
-    function getSavedStats() {
-      return readStoredArray(KEY_RECORDS);
-    }
-
-    function saveStatsList(list) {
-      window.localStorage.setItem(KEY_RECORDS, JSON.stringify(list));
-    }
 
     async function postToSheet(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
@@ -1254,17 +1194,7 @@
       return await response.json();
     }
 
-    function updateStatsSummary() {
-      const countElement = document.getElementById("statsCount");
-      try {
-        const records = getSavedStats();
-        countElement.textContent = `Đã lưu ${records.length} lượt làm trên trình duyệt này.`;
-      } catch (error) {
-        countElement.textContent = error.message;
-      }
-    }
-
-    function startQuizLocalOnce(hoTen, lop, truong) {
+    function startQuiz(hoTen, lop, truong) {
       const ten = String(hoTen || "").trim();
       const lopHoc = String(lop || "").trim();
       const tenTruong = String(truong || "").trim();
@@ -1272,13 +1202,7 @@
         return { ok: false, msg: "Vui lòng nhập đầy đủ Họ và tên, Lớp và Trường." };
       }
 
-      const userId = makeUserId(ten, lopHoc, tenTruong);
-      if (getLockedUsers().includes(userId)) {
-        return { ok: false, msg: "Thông tin này đã làm bài 1 lần trên trình duyệt này." };
-      }
-
-      addLockedUser(userId);
-      currentUser = { userId, hoTen: ten, lop: lopHoc, truong: tenTruong };
+      currentUser = { hoTen: ten, lop: lopHoc, truong: tenTruong };
       score = 0;
       secondsRemaining = QUIZ_TIME_SECONDS;
       hasRecordedStat = false;
@@ -1286,6 +1210,7 @@
       finished = false;
       completionElement.hidden = true;
       completionElement.textContent = "";
+      completionElement.classList.remove("error");
       renderQuiz();
       updateDashboard();
       updateTimer();
@@ -1313,23 +1238,10 @@
         trangThai
       };
 
-      try {
-        const records = getSavedStats();
-        records.push(record);
-        saveStatsList(records);
-        updateStatsSummary();
-        document.getElementById("statsMessage").textContent = "Đã lưu kết quả vào thống kê của trình duyệt.";
-        document.getElementById("statsMessage").className = "stats-message success";
-        completionElement.textContent += " Kết quả đã được lưu trên trình duyệt này.";
-      } catch (error) {
-        console.error("Không lưu được kết quả thống kê:", error);
-        document.getElementById("statsMessage").textContent = "Không lưu được thống kê: " + error.message;
-        document.getElementById("statsMessage").className = "stats-message";
-        completionElement.textContent += " Không lưu được kết quả; hãy kiểm tra bộ nhớ trình duyệt.";
-      }
-
       postToSheet({
         action: "submit",
+        sheetName: "ThongKe",
+        thoiGianNop: record.thoiGianNop,
         hoTen: record.hoTen,
         lop: record.lop,
         truong: record.truong,
@@ -1342,12 +1254,11 @@
         if (response && response.ok === false) {
           throw new Error(response.message || "Google Apps Script từ chối lưu kết quả.");
         }
-        document.getElementById("statsMessage").textContent = "Đã lưu kết quả vào thống kê của trình duyệt và Google Sheets.";
-        document.getElementById("statsMessage").className = "stats-message success";
+        completionElement.textContent += " Kết quả đã được gửi lên bảng thống kê.";
       }).catch(error => {
         console.error("Không gửi được kết quả lên Google Sheets:", error);
-        document.getElementById("statsMessage").textContent = "Kết quả đã được lưu cục bộ, nhưng chưa gửi được lên Google Sheets: " + error.message;
-        document.getElementById("statsMessage").className = "stats-message";
+        completionElement.classList.add("error");
+        completionElement.textContent += " Không gửi được kết quả lên bảng thống kê. Vui lòng báo giáo viên.";
       });
     }
 
@@ -1378,143 +1289,28 @@
       button.disabled = true;
       button.textContent = "Đang kiểm tra quyền làm bài...";
       try {
-        const userId = makeUserId(student.hoTen, student.lop, student.truong);
-        if (getLockedUsers().includes(userId)) {
-          message.textContent = "Thông tin này đã làm bài 1 lần trên trình duyệt này.";
+        const check = await postToSheet({ action: "check_or_lock", ...student });
+        if (check && check.allowed === false) {
+          message.textContent = check.message || "Thông tin này đã làm bài rồi.";
           message.className = "auth-message";
           return;
         }
-
-        let remoteCheckUnavailable = false;
-        try {
-          const check = await postToSheet({ action: "check_or_lock", ...student });
-          if (check && check.allowed === false) {
-            addLockedUser(userId);
-            message.textContent = check.message || "Thông tin này đã làm bài rồi.";
-            message.className = "auth-message";
-            return;
-          }
-        } catch (error) {
-          console.error("Không kiểm tra được lượt làm trên Google Sheets:", error);
-          remoteCheckUnavailable = true;
+        if (!check || check.allowed !== true) {
+          throw new Error("Phản hồi kiểm tra lượt làm không hợp lệ.");
         }
 
-        const result = startQuizLocalOnce(student.hoTen, student.lop, student.truong);
+        const result = startQuiz(student.hoTen, student.lop, student.truong);
         if (!result.ok) {
           message.textContent = result.msg;
           message.className = "auth-message";
-        } else if (remoteCheckUnavailable) {
-          const statsMessage = document.getElementById("statsMessage");
-          statsMessage.textContent = "Không thể kiểm tra lượt làm trên Google Sheets; lượt này chỉ được khóa trên trình duyệt hiện tại.";
-          statsMessage.className = "stats-message";
         }
       } catch (error) {
-        console.error("Không thể bắt đầu lượt làm bài:", error);
-        message.textContent = "Không thể lưu trạng thái lượt làm trong trình duyệt. Hãy kiểm tra dung lượng hoặc quyền lưu trữ.";
+        console.error("Không thể xác minh quyền làm bài:", error);
+        message.textContent = "Không thể kiểm tra quyền làm bài với bảng thống kê. Hãy kiểm tra kết nối rồi thử lại.";
         message.className = "auth-message";
       } finally {
         button.disabled = false;
         button.textContent = "Bắt đầu làm bài";
-      }
-    });
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function excelCell(value) {
-      const text = String(value ?? "");
-      return escapeHtml(/^\s*[=+\-@]/.test(text) ? `'${text}` : text);
-    }
-
-    function exportThongKeExcelFile(sheetName = "ThongKe") {
-      const rows = getSavedStats();
-      const statsMessage = document.getElementById("statsMessage");
-      if (rows.length === 0) {
-        statsMessage.textContent = "Chưa có kết quả nào để xuất.";
-        statsMessage.className = "stats-message";
-        return;
-      }
-
-      const safeSheetName = String(sheetName || "ThongKe")
-        .split("")
-        .map(character => "\\/?*[]:".includes(character) ? "_" : character)
-        .join("")
-        .slice(0, 31) || "ThongKe";
-      const headers = [
-        "Thời gian nộp",
-        "Họ và tên",
-        "Lớp",
-        "Trường",
-        "Điểm",
-        "Số câu đúng",
-        "Tổng câu",
-        "Thời gian đã dùng (giây)",
-        "Trạng thái"
-      ];
-      const htmlRows = rows.map(record => `
-        <tr>
-          <td>${excelCell(record.thoiGianNop)}</td>
-          <td>${excelCell(record.hoTen)}</td>
-          <td>${excelCell(record.lop)}</td>
-          <td>${excelCell(record.truong)}</td>
-          <td>${excelCell(record.diem)}</td>
-          <td>${excelCell(record.soCauDung)}</td>
-          <td>${excelCell(record.tongCau)}</td>
-          <td>${excelCell(record.thoiGianDaDungGiay)}</td>
-          <td>${excelCell(record.trangThai)}</td>
-        </tr>
-      `).join("");
-      const excelContent = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="UTF-8">
-          <xml>
-            <x:ExcelWorkbook>
-              <x:ExcelWorksheets>
-                <x:ExcelWorksheet>
-                  <x:Name>${escapeHtml(safeSheetName)}</x:Name>
-                </x:ExcelWorksheet>
-              </x:ExcelWorksheets>
-            </x:ExcelWorkbook>
-          </xml>
-        </head>
-        <body>
-          <table border="1">
-            <thead><tr>${headers.map(header => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead>
-            <tbody>${htmlRows}</tbody>
-          </table>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(["\ufeff", excelContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${safeSheetName}_Quiz_Raglai.xls`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      statsMessage.textContent = `Đã xuất ${rows.length} lượt làm.`;
-      statsMessage.className = "stats-message success";
-    }
-
-    document.getElementById("exportStatsButton").addEventListener("click", () => {
-      try {
-        exportThongKeExcelFile("ThongKe");
-      } catch (error) {
-        console.error("Không thể xuất file thống kê:", error);
-        const statsMessage = document.getElementById("statsMessage");
-        statsMessage.textContent = `Không thể xuất file: ${error.message}`;
-        statsMessage.className = "stats-message";
       }
     });
 
@@ -1584,7 +1380,6 @@
     renderQuiz();
     updateDashboard();
     updateTimer();
-    updateStatsSummary();
   </script>
 </body>
 </html>
